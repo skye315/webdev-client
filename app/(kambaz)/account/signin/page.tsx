@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import * as db from "../../database";
+import axios from "axios";
+import * as client from "../client";
 import { useAccountContext } from "../AccountContext";
 
 export default function Signin() {
@@ -11,18 +12,27 @@ export default function Signin() {
     username: "",
     password: "",
   });
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signin = () => {
-    const user = db.users.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password,
-    );
-    if (!user) return;
-    setCurrentUser(user);
-    router.push("/dashboard");
+  const signin = async () => {
+    setErrorMessage(null);
+    try {
+      const user = await client.signin(credentials);
+      if (!user) return;
+      setCurrentUser(user);
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Could not sign in:", error);
+      setErrorMessage(
+        axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message ?? error.message
+          : error instanceof Error
+            ? error.message
+            : "An unknown error occurred",
+      );
+    }
   };
 
   return (
@@ -51,6 +61,11 @@ export default function Signin() {
       <Link href="/account/signup" id="wd-signup-link">
         Sign up
       </Link>
+      {errorMessage && (
+        <p id="wd-signin-error" role="alert">
+          {errorMessage}
+        </p>
+      )}
     </div>
   );
 }

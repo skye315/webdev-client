@@ -1,7 +1,15 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import axios from "axios";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import usersJson from "../database/users.json";
+import * as client from "./client";
 
 export type User = (typeof usersJson)[number];
 
@@ -14,9 +22,35 @@ const AccountContext = createContext<AccountContextValue | null>(null);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const restoreCurrentUser = async () => {
+      try {
+        const user = await client.profile();
+        if (active) setCurrentUser(user);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          if (active) setCurrentUser(null);
+        } else {
+          console.error("Could not retrieve the current user:", error);
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    void restoreCurrentUser();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <AccountContext.Provider value={{ currentUser, setCurrentUser }}>
-      {children}
+      {!isLoading && children}
     </AccountContext.Provider>
   );
 }
