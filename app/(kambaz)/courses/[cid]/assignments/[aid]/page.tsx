@@ -1,12 +1,12 @@
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAssignmentsStore } from "../../../../store/assignmentsStore";
 
 export default function AssignmentEditor() {
-  const { cid, aid } = useParams<{ cid: string; aid: string }>();
+const { cid, aid } = useParams<{ cid: string; aid: string }>();
+
   const router = useRouter();
 
   const assignment = useAssignmentsStore((state) =>

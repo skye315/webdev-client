@@ -21,7 +21,8 @@ export type CourseModule = {
 
 type ModulesStore = {
   modules: CourseModule[];
-  addModule: (module: { name: string; course: string }) => void;
+  addModule: (module: CourseModule) => void;
+  setModules: (modules: CourseModule[]) => void;
   deleteModule: (moduleId: string) => void;
   updateModule: (module: CourseModule) => void;
   editModule: (moduleId: string) => void;
@@ -29,23 +30,30 @@ type ModulesStore = {
 
 export const useModulesStore = create<ModulesStore>((set) => ({
   modules: modulesJson as CourseModule[],
+
   addModule: (module) =>
-  set((state) => ({
-    modules: [...state.modules, module],
-  })),
+    set((state) => ({
+      modules: [...state.modules, module],
+    })),
+
   setModules: (modules) => set({ modules }),
+
   deleteModule: (moduleId) =>
     set((state) => ({
       modules: state.modules.filter((m) => m._id !== moduleId),
     })),
+
   updateModule: (module) =>
     set((state) => ({
-      modules: state.modules.map((m) => (m._id === module._id ? module : m)),
+      modules: state.modules.map((m) =>
+        m._id === module._id ? module : m
+      ),
     })),
+
   editModule: (moduleId) =>
     set((state) => ({
       modules: state.modules.map((m) =>
-        m._id === moduleId ? { ...m, editing: true } : m,
+        m._id === moduleId ? { ...m, editing: true } : m
       ),
     })),
 }));

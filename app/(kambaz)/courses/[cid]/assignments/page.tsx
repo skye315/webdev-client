@@ -1,19 +1,20 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
- import * as client from "../../client";
+import * as client from "../../client";
+import { useAssignmentsStore, type Assignment } from "../../../store/assignmentsStore";
 
 export default function Assignments() {
-  const { cid } = useParams<{ cid: string }>();
+ const { cid: courseId } = useParams<{ cid: string }>();
   const router = useRouter();
 
   const allAssignments = useAssignmentsStore((state) => state.assignments);
 
   const assignments = allAssignments.filter(
-    (assignment) => assignment.course === cid
+    (assignment) => assignment.course === courseId
   );
 
 const setAssignments = useAssignmentsStore((state) => state.setAssignments);
@@ -28,11 +29,7 @@ useEffect(() => {
   load();
 }, [courseId]);
 
-const onAddAssignment = async () => {
-  const created = await client.createAssignmentForCourse(courseId, draft);
-  addAssignment(created);
-};
-const onUpdateAssignment = async (assignment) => {
+const onUpdateAssignment = async (assignment: Assignment) => {
   const saved = await client.updateAssignment(assignment);
   updateAssignment(saved);
 };
@@ -67,7 +64,7 @@ const onDeleteAssignment = async (assignmentId: string) => {
             type="button"
             className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
             onClick={() =>
-              router.push(`/courses/${cid}/assignments/new`)
+              router.push(`/courses/${courseId}/assignments/new`)
             }
           >
             <FaPlus /> Assignment
@@ -95,7 +92,7 @@ const onDeleteAssignment = async (assignmentId: string) => {
         {assignments.map((assignment) => (
           <AssignmentItem
             key={assignment._id}
-            cid={cid}
+            cid={courseId}
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}

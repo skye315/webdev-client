@@ -20,6 +20,7 @@ type AssignmentsStore = {
   deleteAssignment: (assignmentId: string) => void;
   updateAssignment: (assignment: Assignment) => void;
   findAssignment: (assignmentId: string) => Assignment | undefined;
+  setAssignments: (assignments: Assignment[]) => void;
 };
 
 export const useAssignmentsStore = create<AssignmentsStore>((set, get) => ({
@@ -52,10 +53,6 @@ export const useAssignmentsStore = create<AssignmentsStore>((set, get) => ({
 
   findAssignment: (assignmentId) =>
     get().assignments.find((a) => a._id === assignmentId),
-}));
 
-addAssignment: (assignment) =>
-  set((state) => ({
-    assignments: [...state.assignments, assignment],
-  })),
-setAssignments: (assignments) => set({ assignments }),
+  setAssignments: (assignments) => set({ assignments }),
+}));
