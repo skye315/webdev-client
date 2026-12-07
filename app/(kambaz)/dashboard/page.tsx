@@ -1,23 +1,63 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import CourseCard from "./CourseCard";
-import {
-  emptyCourse,
-  useCoursesStore,
-  type Course,
-} from "../store/coursesStore";
-import { useEnrollmentsStore } from "../store/enrollmentsStore";
+
+const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+const COURSES_API = `${HTTP_SERVER}/api/courses`;
+
+type Course = {
+  _id: string;
+  name: string;
+  description: string;
+  image: string;
+};
+
+const emptyCourse: Course = {
+  _id: "0",
+  name: "New Course",
+  description: "New Description",
+  image: "/images/reactjs.jpg",
+};
 
 export default function Dashboard() {
-  const courses = useCoursesStore((state) => state.courses);
-  const addCourse = useCoursesStore((state) => state.addCourse);
-  const updateCourse = useCoursesStore((state) => state.updateCourse);
-  const showAllCourses = useEnrollmentsStore((state) => state.showAllCourses);
-  const toggleShowAllCourses = useEnrollmentsStore(
-    (state) => state.toggleShowAllCourses
-  );
+  const [courses, setCourses] = useState<Course[]>([]);
   const [course, setCourse] = useState<Course>(emptyCourse);
+
+  async function loadCourses() {
+    try {
+      const { data } = await axios.get(COURSES_API);
+      setCourses(data);
+    } catch {
+      setCourses([]);
+    }
+  }
+
+  useEffect(() => {
+    // The published list lives on Express, so the first paint requests it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load replaces the empty list
+    void loadCourses();
+  }, []);
+
+  async function addCourse() {
+    try {
+      await axios.post(COURSES_API, course);
+      await loadCourses();
+    } catch {
+      /* companion server may be down */
+    }
+  }
+
+  async function updateCourse() {
+    await axios.put(`${COURSES_API}/${course._id}`, course);
+    await loadCourses();
+  }
+
+  async function deleteCourse(courseId: string) {
+    await axios.delete(`${COURSES_API}/${courseId}`);
+    await loadCourses();
+  }
 
   return (
     <div id="wd-dashboard">
@@ -29,10 +69,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={() => {
-            addCourse(course);
-            setCourse(emptyCourse);
-          }}
+          onClick={addCourse}
         >
           Add
         </button>
@@ -40,17 +77,9 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={updateCourse}
         >
           Update
-        </button>
-        <button
-          type="button"
-          className="rounded bg-purple-600 px-3 py-1.5 text-sm font-medium text-white"
-          id="wd-enrollments-toggle"
-          onClick={toggleShowAllCourses}
-        >
-          {showAllCourses ? "Hide All" : "Show All"}
         </button>
       </h5>
       <input
@@ -58,18 +87,6 @@ export default function Dashboard() {
         value={course.name}
         onChange={(e) => setCourse({ ...course, name: e.target.value })}
         id="wd-course-name"
-      />
-      <input
-        className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.number}
-        onChange={(e) => setCourse({ ...course, number: e.target.value })}
-        id="wd-course-number"
-      />
-      <input
-        className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.startDate}
-        onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
-        id="wd-course-start-date"
       />
       <textarea
         className="mb-3 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
@@ -79,12 +96,6 @@ export default function Dashboard() {
           setCourse({ ...course, description: e.target.value })
         }
         id="wd-course-description"
-      />
-      <input
-        className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.number}
-        onChange={(e) => setCourse({ ...course, number: e.target.value })}
-        id="wd-course-number"
       />
       <hr />
       <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
@@ -96,11 +107,9 @@ export default function Dashboard() {
         {courses.map((c) => (
           <CourseCard
             key={c._id}
-            _id={c._id}
-            name={c.name}
-            description={c.description}
-            image={c.image}
+            course={c}
             onEdit={() => setCourse(c)}
+            onDelete={() => deleteCourse(c._id)}
           />
         ))}
       </div>

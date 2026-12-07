@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
+ import * as client from "../../client";
 
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
@@ -15,6 +15,31 @@ export default function Assignments() {
   const assignments = allAssignments.filter(
     (assignment) => assignment.course === cid
   );
+
+const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+const addAssignment = useAssignmentsStore((state) => state.addAssignment);
+const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
+const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+
+const load = async () => {
+  setAssignments(await client.findAssignmentsForCourse(courseId));
+};
+useEffect(() => {
+  load();
+}, [courseId]);
+
+const onAddAssignment = async () => {
+  const created = await client.createAssignmentForCourse(courseId, draft);
+  addAssignment(created);
+};
+const onUpdateAssignment = async (assignment) => {
+  const saved = await client.updateAssignment(assignment);
+  updateAssignment(saved);
+};
+const onDeleteAssignment = async (assignmentId: string) => {
+  await client.deleteAssignment(assignmentId);
+  deleteAssignment(assignmentId);
+};
 
   return (
     <div id="wd-assignments">

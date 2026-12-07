@@ -53,3 +53,9 @@ export const useAssignmentsStore = create<AssignmentsStore>((set, get) => ({
   findAssignment: (assignmentId) =>
     get().assignments.find((a) => a._id === assignmentId),
 }));
+
+addAssignment: (assignment) =>
+  set((state) => ({
+    assignments: [...state.assignments, assignment],
+  })),
+setAssignments: (assignments) => set({ assignments }),

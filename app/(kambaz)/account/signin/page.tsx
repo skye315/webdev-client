@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import * as db from "../../database";
+import * as client from "../client";
 import { useAccountContext } from "../AccountContext";
 
 export default function Signin() {
@@ -11,16 +12,15 @@ export default function Signin() {
     username: "",
     password: "",
   });
+
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signin = () => {
-    const user = db.users.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password,
-    );
+  const signin = async () => {
+    const user = await client.signin(credentials);
+
     if (!user) return;
+
     setCurrentUser(user);
     router.push("/dashboard");
   };
@@ -28,6 +28,7 @@ export default function Signin() {
   return (
     <div id="wd-signin-screen">
       <h3>Sign in</h3>
+
       <input
         placeholder="username"
         id="wd-username"
@@ -36,6 +37,7 @@ export default function Signin() {
           setCredentials({ ...credentials, username: e.target.value })
         }
       />
+
       <input
         placeholder="password"
         type="password"
@@ -45,9 +47,11 @@ export default function Signin() {
           setCredentials({ ...credentials, password: e.target.value })
         }
       />
+
       <button type="button" onClick={signin} id="wd-signin-btn">
         Sign in
       </button>
+
       <Link href="/account/signup" id="wd-signup-link">
         Sign up
       </Link>

@@ -1,43 +1,42 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as client from "../client";
 import { useAccountContext } from "../AccountContext";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signup = () => {
+  const signup = async () => {
     if (!username || !password) return;
-    setCurrentUser({
-      _id: crypto.randomUUID(),
-      username,
-      password,
-      firstName: "",
-      lastName: "",
-      email: "",
-      role: "STUDENT",
-      loginId: "",
-      section: "",
-      lastActivity: "",
-      totalActivity: "",
-    });
+
+    const user = { username, password };
+    const current = await client.signup(user);
+
+    if (!current) return;
+
+    setCurrentUser(current);
     router.push("/account/profile");
   };
 
   return (
     <div id="wd-signup-screen">
       <h3>Sign up</h3>
+
       <input
         id="wd-username"
         placeholder="username"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
       />
+
       <input
         id="wd-password"
         placeholder="password"
@@ -45,9 +44,11 @@ export default function Signup() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+
       <button type="button" onClick={signup} id="wd-signup-btn">
         Sign up
       </button>{" "}
+
       <Link href="/account/signin" id="wd-signin-link">
         Sign in
       </Link>

@@ -4,10 +4,36 @@ import { useParams } from "next/navigation";
 import Module from "./Module";
 import Lesson from "./Lesson";
 import * as db from "../../../database";
+import * as client from "../../client";
 
 export default function Modules() {
   const { cid } = useParams();
   const modules = db.modules.filter((module) => module.course === cid);
+  const setModules = useModulesStore((state) => state.setModules);
+  const addModule = useModuleStore((state) => state.addModule);
+  const onAddModule = async () => {
+  const created = await client.createModuleForCourse(courseId, {
+    name: moduleName,
+  });
+  addModule(created);
+};
+const deleteModule = useModulesStore((state) => state.deleteModule);
+const onRemoveModule = async (moduleId: string) => {
+  await client.deleteModule(moduleId);
+  deleteModule(moduleId);
+};
+
+const updateModule = useModulesStore((state) => state.updateModule);
+const onUpdateModule = async (module) => {
+  const saved = await client.updateModule(module);
+  updateModule(saved);
+};
+  const load = async () => {
+  setModules(await client.findModulesForCourse(courseId));
+};
+useEffect(() => {
+  load();
+}, [courseId]);
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
