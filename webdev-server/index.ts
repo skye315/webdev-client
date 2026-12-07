@@ -9,9 +9,16 @@ import Lab5 from "./Lab5/index";
 import "dotenv/config";
 import session from "express-session";
 
-const CONNECTION_STRING =
-  process.env.DATABASE_CONNECTION_STRING ||
-  "mongodb://127.0.0.1:27017/kambaz";
+const CONNECTION_STRING = process.env.DATABASE_CONNECTION_STRING;
+
+if (!CONNECTION_STRING) {
+  throw new Error("DATABASE_CONNECTION_STRING is not configured");
+}
+
+console.log(
+  `Connecting to ${CONNECTION_STRING.startsWith("mongodb+srv://") ? "MongoDB Atlas" : "MongoDB"}`
+);
+
 await mongoose.connect(CONNECTION_STRING);
 
 const app = express();
